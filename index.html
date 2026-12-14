@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gapirib ber</title>
+<meta name="claude:search" content="2-sinf o‘quvchilari uchun o‘zbek tilida nutq o‘stirish ilovasi: talaffuz, so‘z boyligi, gap tuzish va rasmli hikoya mashqlari, ovoz yozish va o‘qituvchi bahosi.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dff1fb;--card:#fff;--ink:#14324a;--go:#1f7a4d;--sun:#ffc93c;--rec:#c8372d;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f2435;--card:#1a374f;--ink:#eef7ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f2435;--card:#1a374f;--ink:#eef7ff;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.45 "Baloo 2",system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:16px}
+h1{font-size:34px;margin:4px 0}h2{font-size:24px;margin:8px 0}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:10px 14px;margin:4px;cursor:pointer;min-height:48px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{margin:0;min-height:120px;font-size:20px}
+.grid b{display:block;font-size:40px}
+.box{background:var(--card);border-radius:20px;padding:16px;margin:12px 0;text-align:center}
+.big{font-size:64px}.go{background:var(--go);color:#fff}.rec{background:var(--rec);color:#fff}.sun{background:var(--sun);color:#14324a}
+audio{width:100%;margin-top:8px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const $=document.getElementById("app");
+let stars=0,grades=[];
+try{stars=+localStorage.getItem("s")||0;grades=JSON.parse(localStorage.getItem("g"))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem("s",stars);localStorage.setItem("g",JSON.stringify(grades))}catch(e){}};
+let i=0,cur="",recs={},mr=null;
+const SOUNDS=[["qir","kir","q – k"],["tog‘","tok","g‘ – k"],["shox","shoh","x – h"],["qo‘l","ko‘l","q – k"]];
+const WORDS=[["chiroyli",["go‘zal","ko‘rkam"],["og‘ir","sovuq"]],["katta",["ulkan","bahaybat"],["shirin","tez"]],["xursand",["shod","quvnoq"],["uzun","nam"]],["tez",["chaqqon","ildam"],["yumshoq","baland"]]];
+const SENT=["Bolalar bog‘da o‘ynayapti","Men har kuni maktabga boraman","Onam shirin osh pishirdi","Qushlar daraxtda sayrayapti"];
+const STORY={
+"🏫 Maktab":[["🌅🎒","Bola ertalab nima qilyapti?"],["🏫👫","U maktabda kimlarni uchratdi?"],["📖⭐","Darsda nima bo‘ldi?"]],
+"👨‍👩‍👧 Oila":[["👩‍🍳🥘","Oyisi nima tayyorlayapti?"],["🧒🍽️","Qizcha qanday yordam berdi?"],["👨‍👩‍👧😊","Oila nima qilyapti?"]],
+"🌧️ Tabiat":[["☁️🌳","Osmon qanday bo‘lib qoldi?"],["🌧️☂️","Bolalar nima qilishdi?"],["🌈😄","Yomg‘irdan keyin nima ko‘rindi?"]]};
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const head=t=>`<button onclick="home()">← Bosh sahifa</button> <span>⭐ ${stars}</span><h2>${t}</h2>`;
+const rec=k=>`<button class="${mr&&mr.k===k?"rec":"go"}" onclick="record('${k}')">${mr&&mr.k===k?"⏹ To‘xtatish":"🎤 Gapir"}</button><div>${recs[k]?`<audio controls src="${recs[k]}"></audio>`:""}</div><small id="msg"></small>`;
+let view=home;
+function show(v){if(mr)mr.r.stop();view=v;i=0;cur="";v()}
+async function record(k){
+ if(mr){const same=mr.k===k;mr.r.stop();if(same)return}
+ try{
+  const s=await navigator.mediaDevices.getUserMedia({audio:true}),r=new MediaRecorder(s),p=[];
+  r.ondataavailable=e=>p.push(e.data);
+  r.onstop=()=>{s.getTracks().forEach(t=>t.stop());if(!recs[k]){stars++;save()}recs[k]=URL.createObjectURL(new Blob(p,{type:r.mimeType}));mr=null;view()};
+  r.start();mr={r,k};view();
+ }catch(e){document.getElementById("msg").textContent="Mikrofon ochilmadi. Brauzerda ruxsat bering yoki ovoz chiqarib ayting."}
+}
+function next(n){if(mr)mr.r.stop();i=(i+1)%n;cur="";view()}
+function home(){if(mr)mr.r.stop();view=home;$.innerHTML=`<h1>Gapirib ber</h1><p>Bugun nimani mashq qilamiz? ⭐ ${stars}</p><div class="grid">
+<button onclick="show(sounds)"><b>👄</b>Tovushlar</button><button onclick="show(words)"><b>🧺</b>So‘z boyligi</button>
+<button onclick="show(sent)"><b>🧩</b>Gap tuzish</button><button onclick="show(stories)"><b>📚</b>Hikoya</button></div>
+<p><button onclick="show(teacher)">O‘qituvchi va ota-ona sahifasi</button></p>`}
+function sounds(){const [a,b,n]=SOUNDS[i];$.innerHTML=head("Tovushlar: "+n)+`<div class="box"><div class="big">${a} – ${b}</div><p>Ikkala so‘zni aniq ayt, keyin o‘zingni tingla.</p>${rec("Tovush: "+a+" – "+b)}</div><button onclick="next(${SOUNDS.length})">Keyingi juftlik</button>`}
+let opts=[],picked=[];
+function words(){const [w,ok,no]=WORDS[i];if(!cur){cur=1;opts=shuffle([...ok,...no]);picked=[]}
+ const done=ok.every(x=>picked.includes(x));
+ $.innerHTML=head("So‘z boyligi")+`<div class="box"><p>Qaysi so‘zlar ma’nosi shunga yaqin?</p><div class="big">${w}</div>${opts.map((o,j)=>`<button class="${picked.includes(o)?(ok.includes(o)?"go":"sun"):""}" onclick="pick(${j})">${o}</button>`).join("")}<p>${done?"Barakalla! Endi shu so‘zlardan biri bilan gap ayt.":picked.some(x=>no.includes(x))?"Yana bir o‘ylab ko‘r.":""}</p>${done?rec("So‘z: "+w):""}</div><button onclick="next(${WORDS.length})">Keyingi so‘z</button>`}
+function pick(j){const o=opts[j];if(picked.includes(o))return;picked.push(o);const ok=WORDS[i][1];if(ok.includes(o)&&ok.every(x=>picked.includes(x))){stars++;save()}words()}
+function sent(){const s=SENT[i],w=s.split(" ");if(!cur){cur=1;opts=shuffle(w);picked=[]}
+ const full=picked.length===w.length,good=full&&picked.map(j=>opts[j]).join(" ")===s;
+ $.innerHTML=head("Gap tuzish")+`<div class="box"><p>So‘zlarni tartib bilan bos.</p><h2>${picked.map(j=>opts[j]).join(" ")||"…"}</h2>${opts.map((o,j)=>picked.includes(j)?"":`<button onclick="add(${j})">${o}</button>`).join("")}${full?`<p>${good?"To‘g‘ri! Endi gapni ovoz chiqarib ayt.":"Gapni o‘qib ko‘r. Boshqacha tartibda tuzamizmi?"}</p>`:""}${good?rec("Gap: "+s):""}</div><button onclick="cur='';sent()">Qaytadan</button><button onclick="next(${SENT.length})">Keyingi gap</button>`}
+function add(j){picked.push(j);sent()}
+let theme="";
+function stories(){$.innerHTML=head("Mavzuni tanla")+Object.keys(STORY).map(t=>`<button onclick="theme='${t}';show(story)">${t}</button>`).join("")}
+function story(){$.innerHTML=head(theme)+STORY[theme].map(([e,q])=>`<div class="box"><div class="big">${e}</div>${q}</div>`).join("")+`<div class="box"><p>Uchala rasm bo‘yicha 4–5 ta gap ayt.</p>${rec("Hikoya: "+theme)}</div><button onclick="show(stories)">Boshqa mavzu</button>`}
+const CRIT=["Gap to‘liqmi","So‘zlar xilma-xilmi","Voqea ketma-ketmi","Talaffuz tushunarlimi"];
+function teacher(){const k=Object.keys(recs);$.innerHTML=head("O‘qituvchi va ota-ona")+`<p>Yozuvlar ilova yopilguncha saqlanadi.</p>${k.length?k.map(x=>`<div class="box">${x}<audio controls src="${recs[x]}"></audio></div>`).join(""):"<p>Hali yozuv yo‘q. Avval bola bitta mashqda gapirsin.</p>"}<div class="box">${CRIT.map(c=>`<p>${c}? <select><option>1</option><option>2</option><option selected>3</option></select></p>`).join("")}<button class="go" onclick="grade()">Bahoni saqlash</button></div>${grades.slice(-5).reverse().map(g=>`<p>${g}</p>`).join("")}`}
+function grade(){const v=[...document.querySelectorAll("select")].map(s=>+s.value);grades.push(new Date().toLocaleDateString("ru-RU")+": "+v.reduce((a,b)=>a+b)+" / 12 ball");save();teacher()}
+home();
+</script>
+</body>
+</html>
